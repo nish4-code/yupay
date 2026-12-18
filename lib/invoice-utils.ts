@@ -16,6 +16,18 @@ export interface InvoiceSummary {
 	averageTicketPen: number;
 	foreignCount: number;
 	missingExchangeRateCount: number;
+	/** Operaciones exoneradas, convertidas a soles. */
+	exoneradoPen: number;
+	inafectoPen: number;
+	exportacionPen: number;
+	gratuitoPen: number;
+	iscPen: number;
+	icbperPen: number;
+	/** Comprobantes sujetos a detracción y monto total a depositar (PEN). */
+	detraccionCount: number;
+	detraccionPen: number;
+	retencionCount: number;
+	retencionPen: number;
 }
 
 /** Suma los importes en soles de un conjunto de comprobantes. */
@@ -26,8 +38,36 @@ export function summarizeInvoices(invoices: ParsedInvoice[]): InvoiceSummary {
 	let totalPen = 0;
 	let foreignCount = 0;
 	let missingExchangeRateCount = 0;
+	const extra = {
+		exoneradoPen: 0,
+		inafectoPen: 0,
+		exportacionPen: 0,
+		gratuitoPen: 0,
+		iscPen: 0,
+		icbperPen: 0,
+		detraccionCount: 0,
+		detraccionPen: 0,
+		retencionCount: 0,
+		retencionPen: 0,
+	};
 
 	for (const invoice of invoices) {
+		const rate = invoice.tipoCambio ?? 1;
+		extra.exoneradoPen += (invoice.exonerado ?? 0) * rate;
+		extra.inafectoPen += (invoice.inafecto ?? 0) * rate;
+		extra.exportacionPen += (invoice.exportacion ?? 0) * rate;
+		extra.gratuitoPen += (invoice.gratuito ?? 0) * rate;
+		extra.iscPen += (invoice.isc ?? 0) * rate;
+		extra.icbperPen += (invoice.icbper ?? 0) * rate;
+		if (invoice.detraccion) {
+			extra.detraccionCount += 1;
+			extra.detraccionPen += invoice.detraccion.monto * rate;
+		}
+		if (invoice.retencion) {
+			extra.retencionCount += 1;
+			extra.retencionPen += invoice.retencion.monto * rate;
+		}
+
 		byKind[invoice.tipo] += 1;
 
 		basePen += invoice.subtotalPen;
@@ -52,6 +92,16 @@ export function summarizeInvoices(invoices: ParsedInvoice[]): InvoiceSummary {
 		averageTicketPen: count > 0 ? round2(totalPen / count) : 0,
 		foreignCount,
 		missingExchangeRateCount,
+		exoneradoPen: round2(extra.exoneradoPen),
+		inafectoPen: round2(extra.inafectoPen),
+		exportacionPen: round2(extra.exportacionPen),
+		gratuitoPen: round2(extra.gratuitoPen),
+		iscPen: round2(extra.iscPen),
+		icbperPen: round2(extra.icbperPen),
+		detraccionCount: extra.detraccionCount,
+		detraccionPen: round2(extra.detraccionPen),
+		retencionCount: extra.retencionCount,
+		retencionPen: round2(extra.retencionPen),
 	};
 }
 
@@ -63,6 +113,24 @@ export function formatInvoiceMix(summary: Pick<InvoiceSummary, "byKind">): strin
 		return `${count} ${count === 1 ? info.singular : info.plural}`;
 	});
 	return parts.length > 0 ? parts.join(" · ") : "Sin comprobantes";
+}
+
+/** Etiquetas cortas de condiciones especiales del comprobante (exonerada, detracción, etc.). */
+export function invoiceTags(invoice: ParsedInvoice): string[] {
+	const tags: string[] = [];
+	if (invoice.exonerado) tags.push("Exonerado");
+	if (invoice.inafecto) tags.push("Inafecto");
+	if (invoice.exportacion) tags.push("Exportación");
+	if (invoice.gratuito) tags.push("Gratuito");
+	if (invoice.isc) tags.push("ISC");
+	if (invoice.icbper) tags.push("ICBPER");
+	if (invoice.detraccion) {
+		tags.push(
+			invoice.detraccion.porcentaje ? `Detracción ${invoice.detraccion.porcentaje}%` : "Detracción",
+		);
+	}
+	if (invoice.retencion) tags.push("Retención");
+	return tags;
 }
 
 /** Clases de color para la etiqueta de cada tipo de documento. */

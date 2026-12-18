@@ -13,6 +13,7 @@ import {
 	Trash,
 	TriangleAlert,
 } from "lucide-react";
+import InvoiceTags from "@/components/InvoiceTags";
 import { exportInvoicesToExcel } from "@/lib/excel";
 import { formatAmount, formatSoles } from "@/lib/format";
 import { formatInvoiceMix, kindBadgeClass, summarizeInvoices } from "@/lib/invoice-utils";
@@ -466,6 +467,7 @@ export default function XmlToExcelTool({ variant = "public" }: XmlToExcelToolPro
 												>
 													{invoice.tipoLabel}
 												</span>
+												<InvoiceTags invoice={invoice} />
 											</td>
 											<td className="px-4 py-3 text-slate-600">{invoice.moneda}</td>
 											<td className="tabular whitespace-nowrap px-4 py-3 text-right text-slate-700">

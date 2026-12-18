@@ -54,7 +54,7 @@ const FAQS: readonly FaqItem[] = [
 	{
 		question: "¿Qué comprobantes puedo convertir?",
 		answer:
-			"Facturas electrónicas (código 01) y boletas de venta electrónicas (código 03) en formato UBL 2.1, el que SUNAT usa para los comprobantes electrónicos. Puedes subir varios archivos a la vez; el límite es de 5 MB por archivo.",
+			"Facturas (01), boletas de venta (03), notas de crédito (07), notas de débito (08) y guías de remisión electrónicas GRE remitente (09) y transportista (31), en formato UBL 2.1. Las notas de crédito se restan en los totales y las guías se listan sin importes. Puedes subir varios archivos a la vez; el límite es de 5 MB por archivo.",
 	},
 	{
 		question: "¿Qué columnas tendrá mi Excel?",
@@ -188,7 +188,7 @@ export default function XmlToExcelPage() {
 						</div>
 						<ul className="mt-5 space-y-3">
 							{[
-								"Facturas electrónicas (código 01) y boletas de venta electrónicas (código 03) UBL 2.1.",
+								"Facturas (01), boletas (03), notas de crédito (07), notas de débito (08) y GRE (09 y 31) en UBL 2.1.",
 								"Comprobantes en soles (PEN) o en moneda extranjera como dólares (USD).",
 								"Archivos de hasta 5 MB cada uno; puedes procesar varios en un mismo lote.",
 								"Otros documentos UBL, como notas de crédito, se rechazan con un mensaje claro.",

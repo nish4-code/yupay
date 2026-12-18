@@ -17,6 +17,7 @@ import {
 	Wallet,
 	X,
 } from "lucide-react";
+import InvoiceTags from "@/components/InvoiceTags";
 import DashboardPageHeader from "@/components/dashboard/PageHeader";
 import {
 	buildChartData,
@@ -505,6 +506,7 @@ export default function OverviewView() {
 										</td>
 										<td className="tabular whitespace-nowrap px-4 py-3 font-medium text-ink">
 											{invoice.serieNumero}
+											<InvoiceTags invoice={invoice} />
 										</td>
 										<td className="tabular whitespace-nowrap px-4 py-3 text-slate-700">
 											{invoice.rucEmisor || "—"}

@@ -85,6 +85,38 @@ export interface ParsedInvoice {
 	subtotalPen: number;
 	igvPen: number;
 	totalPen: number;
+	/** Operaciones exoneradas del IGV (TaxScheme 9997), en la moneda del comprobante. */
+	exonerado?: number;
+	/** Operaciones inafectas (9998). */
+	inafecto?: number;
+	/** Operaciones de exportación (9995). */
+	exportacion?: number;
+	/** Transferencias gratuitas (9996). */
+	gratuito?: number;
+	/** Impuesto Selectivo al Consumo (2000). */
+	isc?: number;
+	/** Impuesto al consumo de bolsas de plástico (7152). */
+	icbper?: number;
+	/** Otros tributos y cargos (9999). */
+	otrosTributos?: number;
+	detraccion?: DetractionInfo;
+	retencion?: RetentionInfo;
+}
+
+export interface DetractionInfo {
+	/** Porcentaje de detracción (ej. 12). null si el XML no lo informa. */
+	porcentaje: number | null;
+	/** Monto a depositar en la cuenta de detracciones, en la moneda del comprobante. */
+	monto: number;
+	/** Código del bien o servicio sujeto a detracción (catálogo 54). */
+	codigoBien?: string;
+	/** Cuenta del Banco de la Nación donde se deposita. */
+	cuenta?: string;
+}
+
+export interface RetentionInfo {
+	porcentaje: number | null;
+	monto: number;
 }
 
 export class XmlParseError extends Error {
@@ -264,6 +296,90 @@ interface TaxFigures {
 	base: number;
 	igv: number;
 	foundTaxSubtotal: boolean;
+}
+
+interface OperationBreakdown {
+	exonerado: number;
+	inafecto: number;
+	exportacion: number;
+	gratuito: number;
+	isc: number;
+	icbper: number;
+	otrosTributos: number;
+}
+
+/** Separa las operaciones no gravadas y otros tributos (catálogo 05 de SUNAT). */
+function extractOperations(invoice: XmlNode): OperationBreakdown {
+	const result: OperationBreakdown = {
+		exonerado: 0,
+		inafecto: 0,
+		exportacion: 0,
+		gratuito: 0,
+		isc: 0,
+		icbper: 0,
+		otrosTributos: 0,
+	};
+
+	for (const taxTotal of asArray(pathOf(invoice, ["TaxTotal"]))) {
+		for (const subtotal of asArray(pathOf(taxTotal, ["TaxSubtotal"]))) {
+			const scheme = pathOf(subtotal, ["TaxCategory", "TaxScheme"]) ?? pathOf(subtotal, ["TaxScheme"]);
+			const id = textAt(scheme, ["ID"]);
+			const taxable = amountOf(pathOf(subtotal, ["TaxableAmount"]));
+			const tax = amountOf(pathOf(subtotal, ["TaxAmount"]));
+			if (id === "9997") result.exonerado += taxable;
+			else if (id === "9998") result.inafecto += taxable;
+			else if (id === "9995") result.exportacion += taxable;
+			else if (id === "9996") result.gratuito += taxable;
+			else if (id === "2000") result.isc += tax;
+			else if (id === "7152") result.icbper += tax;
+			else if (id === "9999") result.otrosTributos += tax;
+		}
+	}
+
+	return result;
+}
+
+function normalizeText(value: string): string {
+	return value
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase();
+}
+
+/** Lee las condiciones de pago de detracción y retención (cac:PaymentTerms / cac:PaymentMeans). */
+function extractWithholdings(invoice: XmlNode): { detraccion?: DetractionInfo; retencion?: RetentionInfo } {
+	const out: { detraccion?: DetractionInfo; retencion?: RetentionInfo } = {};
+
+	for (const terms of asArray(pathOf(invoice, ["PaymentTerms"]))) {
+		const label = normalizeText(textAt(terms, ["ID"]));
+		const porcentaje = amountOrNull(pathOf(terms, ["PaymentPercent"]));
+		const monto = amountOrNull(pathOf(terms, ["Amount"]));
+
+		if (label.startsWith("detraccion")) {
+			out.detraccion = {
+				porcentaje,
+				monto: monto ?? 0,
+				codigoBien: textAt(terms, ["PaymentMeansID"]) || undefined,
+			};
+		} else if (label.startsWith("retencion")) {
+			out.retencion = { porcentaje, monto: monto ?? 0 };
+		}
+	}
+
+	for (const means of asArray(pathOf(invoice, ["PaymentMeans"]))) {
+		const label = normalizeText(textAt(means, ["ID"]));
+		if (label.startsWith("detraccion")) {
+			const cuenta = textAt(means, ["PayeeFinancialAccount", "ID"]);
+			out.detraccion = {
+				porcentaje: out.detraccion?.porcentaje ?? null,
+				monto: out.detraccion?.monto ?? 0,
+				codigoBien: out.detraccion?.codigoBien,
+				cuenta: cuenta || undefined,
+			};
+		}
+	}
+
+	return out;
 }
 
 function monetaryTotalOf(invoice: XmlNode): XmlNode {
@@ -465,6 +581,10 @@ export function parseUblInvoice(xml: string, sourceFile?: string): ParsedInvoice
 	igv *= sign;
 	total *= sign;
 
+	const operations = extractOperations(invoice);
+	const withholdings = extractWithholdings(invoice);
+	const signed = (value: number): number | undefined => (value ? round2(value * sign) : undefined);
+
 	return {
 		id: makeId(),
 		sourceFile: sourceFile?.trim() || undefined,
@@ -486,6 +606,19 @@ export function parseUblInvoice(xml: string, sourceFile?: string): ParsedInvoice
 		subtotalPen: round2(subtotal * conversion) || 0,
 		igvPen: round2(igv * conversion) || 0,
 		totalPen: round2(total * conversion) || 0,
+		exonerado: signed(operations.exonerado),
+		inafecto: signed(operations.inafecto),
+		exportacion: signed(operations.exportacion),
+		gratuito: signed(operations.gratuito),
+		isc: signed(operations.isc),
+		icbper: signed(operations.icbper),
+		otrosTributos: signed(operations.otrosTributos),
+		detraccion: withholdings.detraccion
+			? { ...withholdings.detraccion, monto: round2(withholdings.detraccion.monto * sign) || 0 }
+			: undefined,
+		retencion: withholdings.retencion
+			? { ...withholdings.retencion, monto: round2(withholdings.retencion.monto * sign) || 0 }
+			: undefined,
 	};
 }
 

@@ -1,9 +1,0 @@
-import { parseUblInvoice } from "/home/r2d2/Documents/vesla/yupay/lib/xml-parser";
-const cn=`<?xml version="1.0"?><CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" xmlns:cac="a" xmlns:cbc="b"><cbc:ID>FC01-5</cbc:ID><cbc:IssueDate>2026-01-02</cbc:IssueDate><cbc:DocumentCurrencyCode>PEN</cbc:DocumentCurrencyCode>
-<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID>20123456789</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:RegistrationName>ACME SAC</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty>
-<cac:TaxTotal><cbc:TaxAmount>18</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100</cbc:TaxableAmount><cbc:TaxAmount>18</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>1000</cbc:ID><cbc:Name>IGV</cbc:Name></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>
-<cac:LegalMonetaryTotal><cbc:PayableAmount>118</cbc:PayableAmount></cac:LegalMonetaryTotal></CreditNote>`;
-const dn=cn.replace(/CreditNote/g,"DebitNote").replace("LegalMonetaryTotal","RequestedMonetaryTotal").replace("LegalMonetaryTotal","RequestedMonetaryTotal").replace("FC01","FD01");
-const gre=`<?xml version="1.0"?><DespatchAdvice xmlns="x" xmlns:cac="a" xmlns:cbc="b"><cbc:ID>T001-9</cbc:ID><cbc:IssueDate>2026-01-03</cbc:IssueDate><cbc:DespatchAdviceTypeCode>31</cbc:DespatchAdviceTypeCode>
-<cac:DespatchSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID>20999999999</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:RegistrationName>TRANS SAC</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:DespatchSupplierParty></DespatchAdvice>`;
-for (const x of [cn,dn,gre]) { const r=parseUblInvoice(x); console.log(r.tipo,r.tipoLabel,r.serieNumero,r.rucEmisor,r.razonSocial,r.subtotal,r.igv,r.total,r.totalPen); }

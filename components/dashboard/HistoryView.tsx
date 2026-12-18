@@ -14,6 +14,7 @@ import {
 	Trash,
 	TriangleAlert,
 } from "lucide-react";
+import InvoiceTags from "@/components/InvoiceTags";
 import DashboardPageHeader from "@/components/dashboard/PageHeader";
 import { exportInvoicesToExcel } from "@/lib/excel";
 import { formatAmount, formatDateTime, formatSoles } from "@/lib/format";
@@ -378,6 +379,7 @@ export default function HistoryView() {
 														</td>
 														<td className="tabular whitespace-nowrap px-4 py-2.5 font-medium text-ink">
 															{invoice.serieNumero}
+															<InvoiceTags invoice={invoice} />
 														</td>
 														<td className="tabular whitespace-nowrap px-4 py-2.5 text-slate-700">
 															{invoice.rucEmisor || "—"}
