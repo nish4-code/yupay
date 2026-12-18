@@ -12,8 +12,10 @@ import {
 	Table2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import FaqList from "@/components/FaqList";
-import SeoFaqSchema, { type FaqItem } from "@/components/SeoFaqSchema";
+import AdBanner from "@/components/AdBanner";
+import SeoFaqSchema from "@/components/SeoFaqSchema";
+import ToolGuideSection from "@/components/ToolGuideSection";
+import { XML_TO_EXCEL_GUIDE } from "@/lib/tool-guides";
 import ToolHero from "@/components/tools/ToolHero";
 import XmlToExcelTool from "@/components/tools/XmlToExcelTool";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
@@ -44,39 +46,6 @@ export const metadata: Metadata = {
 		description: DESCRIPTION,
 	},
 };
-
-const FAQS: readonly FaqItem[] = [
-	{
-		question: "¿Mis XML se suben a algún servidor?",
-		answer:
-			"No. Yupay lee y procesa los archivos XML dentro de tu navegador con JavaScript del lado del cliente. Tus comprobantes no se envían a ningún servidor de Yupay ni de terceros.",
-	},
-	{
-		question: "¿Qué comprobantes puedo convertir?",
-		answer:
-			"Facturas (01), boletas de venta (03), notas de crédito (07), notas de débito (08) y guías de remisión electrónicas GRE remitente (09) y transportista (31), en formato UBL 2.1. Las notas de crédito se restan en los totales y las guías se listan sin importes. Puedes subir varios archivos a la vez; el límite es de 5 MB por archivo.",
-	},
-	{
-		question: "¿Qué columnas tendrá mi Excel?",
-		answer:
-			"La hoja principal incluye fecha de emisión, RUC del emisor, razón social, serie y número, moneda, subtotal (base imponible), IGV y total. También se agrega una hoja de resumen con los totales del lote y el detalle por tipo de comprobante.",
-	},
-	{
-		question: "¿Cómo se calculan los importes en soles?",
-		answer:
-			"Los importes del XML se muestran en la moneda original de cada comprobante. Los totales del resumen están en soles: si un comprobante viene en otra moneda, se usa el tipo de cambio incluido en el XML; si no aparece, se toma 1:1 y se muestra un aviso.",
-	},
-	{
-		question: "¿Qué pasa si un archivo no es válido?",
-		answer:
-			"Yupay te indica el nombre del archivo y el motivo del error (por ejemplo, que no sea un XML UBL 2.1 o que esté incompleto) sin bloquear el resto del lote. Los archivos que sí son válidos se procesan y se incluyen en el Excel.",
-	},
-	{
-		question: "¿Puedo guardar el lote para revisarlo después?",
-		answer:
-			"Sí. Al elegir “Abrir en Dashboard”, el lote y sus comprobantes se guardan en el almacenamiento local de este navegador y alimentan los KPIs, el gráfico y la tabla del panel. Puedes borrarlos cuando quieras desde Historial.",
-	},
-];
 
 interface Feature {
 	icon: LucideIcon;
@@ -115,7 +84,7 @@ export default function XmlToExcelPage() {
 	return (
 		<>
 			<SeoFaqSchema
-				faqs={FAQS}
+				faqs={[]}
 				breadcrumbs={[
 					{ name: "Inicio", url: SITE_URL },
 					{ name: "XML a Excel", url: PAGE_URL },
@@ -142,6 +111,7 @@ export default function XmlToExcelPage() {
 
 			<div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
 				<XmlToExcelTool />
+				<AdBanner className="mt-8" />
 
 				<section className="mt-14" aria-labelledby="que-incluye">
 					<div className="max-w-2xl">
@@ -229,22 +199,7 @@ export default function XmlToExcelPage() {
 					</div>
 				</section>
 
-				<section className="mt-14" aria-labelledby="preguntas-frecuentes">
-					<div className="max-w-2xl">
-						<h2
-							id="preguntas-frecuentes"
-							className="text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-3xl"
-						>
-							Preguntas frecuentes
-						</h2>
-						<p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-							Lo que conviene saber antes de convertir tus comprobantes.
-						</p>
-					</div>
-					<div className="mt-7">
-						<FaqList faqs={FAQS} />
-					</div>
-				</section>
+				<ToolGuideSection guide={XML_TO_EXCEL_GUIDE} />
 			</div>
 		</>
 	);

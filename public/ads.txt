@@ -1,0 +1,2 @@
+# Reemplaza XXXXXXXXXXXXXXXX por tu ID de editor de Google AdSense (pub-...) y quita el "#".
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

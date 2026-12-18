@@ -14,11 +14,22 @@ const PRODUCT_LINKS = [
 	{ href: "/dashboard/plan-pro", label: "Plan Pro" },
 ];
 
+const COMPANY_LINKS = [
+	{ href: "/guias", label: "Guías" },
+	{ href: "/acerca", label: "Acerca de Yupay" },
+	{ href: "/contacto", label: "Contacto" },
+];
+
+const LEGAL_LINKS = [
+	{ href: "/privacidad", label: "Política de Privacidad" },
+	{ href: "/terminos", label: "Términos y Condiciones" },
+];
+
 export default function SiteFooter() {
 	return (
 		<footer className="border-t border-slate-200 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-				<div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+				<div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
 					<div className="max-w-sm">
 						<Link href="/" className="inline-flex rounded-lg" aria-label="Yupay, ir al inicio">
 							<YupayLogo />
@@ -53,6 +64,38 @@ export default function SiteFooter() {
 						<h2 className="text-sm font-semibold text-ink">Producto</h2>
 						<ul className="mt-4 space-y-3">
 							{PRODUCT_LINKS.map((link) => (
+								<li key={link.href}>
+									<Link
+										href={link.href}
+										className="text-sm text-slate-600 transition-colors hover:text-brand"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</nav>
+
+					<nav aria-label="Empresa">
+						<h2 className="text-sm font-semibold text-ink">Empresa</h2>
+						<ul className="mt-4 space-y-3">
+							{COMPANY_LINKS.map((link) => (
+								<li key={link.href}>
+									<Link
+										href={link.href}
+										className="text-sm text-slate-600 transition-colors hover:text-brand"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</nav>
+
+					<nav aria-label="Legal">
+						<h2 className="text-sm font-semibold text-ink">Legal</h2>
+						<ul className="mt-4 space-y-3">
+							{LEGAL_LINKS.map((link) => (
 								<li key={link.href}>
 									<Link
 										href={link.href}

@@ -9,9 +9,11 @@ import {
 	LockKeyhole,
 	ShieldCheck,
 } from "lucide-react";
-import FaqList from "@/components/FaqList";
-import SeoFaqSchema, { type FaqItem } from "@/components/SeoFaqSchema";
+import AdBanner from "@/components/AdBanner";
+import SeoFaqSchema from "@/components/SeoFaqSchema";
+import ToolGuideSection from "@/components/ToolGuideSection";
 import IgvCalculator from "@/components/tools/IgvCalculator";
+import { IGV_GUIDE } from "@/lib/tool-guides";
 import ToolHero from "@/components/tools/ToolHero";
 import { formatSoles } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
@@ -44,39 +46,6 @@ export const metadata: Metadata = {
 	},
 };
 
-const FAQS: readonly FaqItem[] = [
-	{
-		question: "¿Cuánto es el IGV en Perú?",
-		answer:
-			"La tasa general del IGV es 18% (16% de IGV más 2% de Impuesto de Promoción Municipal). Esta calculadora aplica esa tasa general a operaciones gravadas; algunos bienes y servicios tienen tasas distintas o están exonerados.",
-	},
-	{
-		question: "¿Cómo agrego el IGV a un monto?",
-		answer:
-			"Si tienes la base imponible (el monto sin IGV), multiplica por 18% para obtener el IGV y súmalo a la base. Por ejemplo, S/ 1,000.00 sin IGV equivalen a S/ 180.00 de IGV y S/ 1,180.00 en total. La calculadora hace la operación en modo “Agregar IGV”.",
-	},
-	{
-		question: "¿Cómo desgloso el IGV de un total?",
-		answer:
-			"Si el monto ya incluye IGV, divide el total entre 1.18 para hallar la base imponible y resta la base al total para obtener el IGV. Por ejemplo, S/ 1,180.00 con IGV incluido equivalen a S/ 1,000.00 de base y S/ 180.00 de IGV. Usa el modo “Desglosar IGV”.",
-	},
-	{
-		question: "¿La calculadora redondea el resultado?",
-		answer:
-			"Sí. Base, IGV y total se redondean a dos decimales (céntimos) y el IGV se ajusta para que la suma de base más IGV coincida con el total mostrado. Las diferencias de un céntimo pueden aparecer frente a cálculos hechos sin redondeo intermedio.",
-	},
-	{
-		question: "¿Se guardan los montos que escribo?",
-		answer:
-			"No. El cálculo se hace en tu navegador y los montos no se envían ni se guardan en ningún servidor. Al cerrar o recargar la página, los campos vuelven a su valor inicial.",
-	},
-	{
-		question: "¿Sirve para comprobantes electrónicos?",
-		answer:
-			"Es útil para revisar o preparar montos. Si ya tienes el XML de una factura o boleta, puedes convertirlo a Excel con el conversor de Yupay y ver la base imponible, el IGV y el total declarados en cada comprobante.",
-	},
-];
-
 const EXAMPLES = [
 	{ label: "Servicio profesional", amount: 1500, mode: "add" as const },
 	{ label: "Producto con IGV incluido", amount: 590, mode: "extract" as const },
@@ -87,7 +56,7 @@ export default function CalcularIgvPage() {
 	return (
 		<>
 			<SeoFaqSchema
-				faqs={FAQS}
+				faqs={[]}
 				breadcrumbs={[
 					{ name: "Inicio", url: SITE_URL },
 					{ name: "Calcular IGV", url: PAGE_URL },
@@ -114,6 +83,7 @@ export default function CalcularIgvPage() {
 
 			<div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
 				<IgvCalculator />
+				<AdBanner className="mt-8" />
 
 				<section className="mt-14 grid gap-4 lg:grid-cols-[1fr_1fr]" aria-labelledby="formulas-igv">
 					<div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
@@ -263,35 +233,7 @@ export default function CalcularIgvPage() {
 					</div>
 				</section>
 
-				<section className="mt-14" aria-labelledby="preguntas-frecuentes">
-					<div className="max-w-2xl">
-						<h2
-							id="preguntas-frecuentes"
-							className="text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-3xl"
-						>
-							Preguntas frecuentes
-						</h2>
-						<p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-							Dudas comunes sobre el IGV y esta calculadora.
-						</p>
-					</div>
-					<div className="mt-7">
-						<FaqList faqs={FAQS} />
-					</div>
-					<p className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
-						<LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-						<span>
-							Los resultados son referenciales y no reemplazan la asesoría de un contador.{" "}
-							<Link
-								href="/#privacidad"
-								className="font-medium text-brand underline-offset-2 hover:underline"
-							>
-								Conoce cómo cuidamos tus datos
-							</Link>
-							.
-						</span>
-					</p>
-				</section>
+				<ToolGuideSection guide={IGV_GUIDE} />
 			</div>
 		</>
 	);

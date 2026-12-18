@@ -9,9 +9,11 @@ import {
 	Landmark,
 	ShieldCheck,
 } from "lucide-react";
-import FaqList from "@/components/FaqList";
-import SeoFaqSchema, { type FaqItem } from "@/components/SeoFaqSchema";
+import AdBanner from "@/components/AdBanner";
+import SeoFaqSchema from "@/components/SeoFaqSchema";
+import ToolGuideSection from "@/components/ToolGuideSection";
 import DetraccionCalculator from "@/components/tools/DetraccionCalculator";
+import { DETRACCION_GUIDE } from "@/lib/tool-guides";
 import ToolHero from "@/components/tools/ToolHero";
 import { formatSoles } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
@@ -44,44 +46,11 @@ export const metadata: Metadata = {
 	},
 };
 
-const FAQS: readonly FaqItem[] = [
-	{
-		question: "¿Qué es una detracción?",
-		answer:
-			"Es un porcentaje del importe total de una operación (IGV incluido) que el comprador separa y deposita en la cuenta de detracciones del proveedor en el Banco de la Nación. El comprador paga al proveedor solo el neto. El proveedor usa esos fondos para pagar sus obligaciones tributarias.",
-	},
-	{
-		question: "¿Sobre qué monto se calcula la detracción?",
-		answer:
-			"La detracción se aplica sobre el importe total de la operación, incluido el IGV. No se calcula sobre la base imponible. Por ejemplo, por un servicio de S/ 2,360.00 (con IGV) la detracción del 12% es S/ 283.20.",
-	},
-	{
-		question: "¿Cuándo no corresponde detracción?",
-		answer:
-			"Para los conceptos incluidos en esta calculadora, la detracción aplica solo cuando el importe total supera el monto mínimo: S/ 700 en los demás servicios gravados, arrendamientos y mantenimiento, y S/ 400 en transporte de bienes por vía terrestre y movimiento de carga. Si el total es igual o menor al mínimo, no se detrae.",
-	},
-	{
-		question: "¿Cuánto deposito y cuánto pago al proveedor?",
-		answer:
-			"El depósito a la cuenta de detracciones del proveedor en el Banco de la Nación es la detracción calculada (total × tasa). El neto a pagar directamente al proveedor es el total menos la detracción. Ambos importes se muestran en la calculadora.",
-	},
-	{
-		question: "¿Qué porcentaje se aplica según el servicio?",
-		answer:
-			"Los servicios gravados con IGV en general, la intermediación laboral y el mantenimiento de bienes muebles aplican 12%; el arrendamiento de bienes muebles, 10%; el arrendamiento de bienes inmuebles, 5%; y el transporte terrestre de bienes y el movimiento de carga, 4%. La calculadora incluye esos conceptos y tasas de referencia.",
-	},
-	{
-		question: "¿La calculadora sirve para declarar la detracción?",
-		answer:
-			"No. Yupay ofrece un cálculo referencial gratuito. Antes de depositar o declarar, confirma el código SPOT vigente y la tasa aplicable a tu operación en la normativa de SUNAT y en tu banco.",
-	},
-];
-
 export default function CalcularDetraccionPage() {
 	return (
 		<>
 			<SeoFaqSchema
-				faqs={FAQS}
+				faqs={[]}
 				breadcrumbs={[
 					{ name: "Inicio", url: SITE_URL },
 					{ name: "Calcular detracción", url: PAGE_URL },
@@ -108,6 +77,7 @@ export default function CalcularDetraccionPage() {
 
 			<div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
 				<DetraccionCalculator />
+				<AdBanner className="mt-8" />
 
 				<section className="mt-14" aria-labelledby="como-funciona-detraccion">
 					<div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
@@ -269,36 +239,7 @@ export default function CalcularDetraccionPage() {
 					</div>
 				</section>
 
-				<section className="mt-14" aria-labelledby="preguntas-frecuentes">
-					<div className="max-w-2xl">
-						<h2
-							id="preguntas-frecuentes"
-							className="text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-3xl"
-						>
-							Preguntas frecuentes
-						</h2>
-						<p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-							Lo esencial sobre el cálculo de detracciones en Perú.
-						</p>
-					</div>
-					<div className="mt-7">
-						<FaqList faqs={FAQS} />
-					</div>
-					<p className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
-						<Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-						<span>
-							Resultado referencial. Yupay no reemplaza la asesoría contable ni la normativa
-							vigente de SUNAT.{" "}
-							<Link
-								href="/#privacidad"
-								className="font-medium text-brand underline-offset-2 hover:underline"
-							>
-								Conoce cómo cuidamos tus datos
-							</Link>
-							.
-						</span>
-					</p>
-				</section>
+				<ToolGuideSection guide={DETRACCION_GUIDE} />
 			</div>
 		</>
 	);

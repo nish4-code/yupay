@@ -8,7 +8,8 @@ import YupayLogo from "@/components/brand/YupayLogo";
 const NAV_LINKS = [
 	{ href: "/#herramientas", label: "Herramientas" },
 	{ href: "/#como-funciona", label: "Cómo funciona" },
-	{ href: "/#privacidad", label: "Privacidad" },
+	{ href: "/guias", label: "Guías" },
+	{ href: "/privacidad", label: "Privacidad" },
 ];
 
 export default function SiteHeader() {
